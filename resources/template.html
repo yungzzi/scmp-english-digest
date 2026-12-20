@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>{{DOC_TITLE}}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Georgia", "Times New Roman", "Noto Serif SC", "Songti SC", serif;
+    color: #1c1c1a;
+    background: #e5e5e5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    padding: 11mm 14mm 0 14mm;
+    --para-gap: 2.8mm;
+    --en-font: 9.0pt;
+    --en-lh: 1.48;
+    --zh-font: 8.6pt;
+    --zh-lh: 1.56;
+    --fn-font: 6.75pt;
+    --hero-height: 82mm;
+    --inset-height: 50mm;
+  }
+  .page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Running Header */
+  .running-header {
+    font-family: "Noto Serif SC", "STZhongsong", "Songti SC", "SimSun", serif;
+    font-size: 9.8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #242422;
+    padding-bottom: 1.8mm;
+    border-bottom: 0.5pt solid #b8b8b4;
+    margin-bottom: 3.5mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .running-header.odd {
+    flex-direction: row;
+  }
+  .running-header.even {
+    flex-direction: row-reverse;
+  }
+  .header-sub {
+    font-family: "Georgia", serif;
+    font-size: 7pt;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: #777772;
+    font-style: italic;
+  }
+
+  /* Hero section with photo */
+  .hero-wrap {
+    position: relative;
+    width: 100%;
+    height: var(--hero-height);
+    overflow: hidden;
+    margin-bottom: 2.2mm;
+    background: #101826;
+  }
+  .hero-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-credit {
+    position: absolute;
+    top: 2mm;
+    right: 2.8mm;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 6pt;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(0, 0, 0, 0.42);
+    padding: 0.5mm 1.6mm;
+    border-radius: 0.6mm;
+    letter-spacing: 0.02em;
+  }
+  .hero-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38mm;
+    background: linear-gradient(to top, rgba(8, 12, 20, 0.88) 0%, rgba(8, 12, 20, 0.52) 55%, rgba(8, 12, 20, 0) 100%);
+  }
+  .hero-title {
+    position: absolute;
+    left: 4.5mm;
+    right: 4.5mm;
+    bottom: 3.3mm;
+    font-family: "Roboto Condensed", "Franklin Gothic Demi Cond", "Arial Narrow", sans-serif;
+    font-size: 20.6pt;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #ffffff;
+    letter-spacing: -0.005em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+    -webkit-text-stroke: 0.3px rgba(0, 0, 0, 0.45);
+  }
+  .hero-title .fn-ref {
+    color: #ffe28a;
+    font-size: 10.4pt;
+    font-weight: 700;
+    vertical-align: super;
+    margin-left: 0.4px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    -webkit-text-stroke: 0;
+  }
+
+  /* Typographic Cover Fallback (when no hero_image is provided) */
+  .hero-typo {
+    width: 100%;
+    background: linear-gradient(135deg, #162235 0%, #243852 100%);
+    border-top: 3pt solid #b61d22;
+    padding: 8mm 6mm 6.5mm 6mm;
+    margin-bottom: 2.2mm;
+    color: #ffffff;
+  }
+  .hero-typo-kicker {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f3c969;
+    margin-bottom: 2.6mm;
+  }
+  .hero-typo .hero-title {
+    position: static;
+    font-size: 21pt;
+    line-height: 1.14;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+  }
+
+  /* Chinese headline & byline */
+  .zh-headline {
+    font-family: "Noto Serif SC", "STZhongsong", "Songti SC", serif;
+    font-size: 15.4pt;
+    font-weight: 900;
+    color: #161614;
+    text-align: center;
+    letter-spacing: 0.025em;
+    line-height: 1.25;
+    padding: 1.4mm 0 2.0mm 0;
+    border-bottom: 0.75pt solid #2a2a28;
+  }
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+    padding: 1.8mm 0 2.8mm 0;
+    border-bottom: 0.4pt dotted #c8c8c3;
+    margin-bottom: 3.2mm;
+  }
+  .deck {
+    font-family: "Georgia", serif;
+    font-size: 7.6pt;
+    line-height: 1.35;
+    color: #555551;
+    font-style: italic;
+    flex: 1;
+  }
+  .byline {
+    font-family: "Georgia", serif;
+    font-size: 8.6pt;
+    font-style: italic;
+    font-weight: 700;
+    color: #242422;
+    white-space: nowrap;
+  }
+
+  /* Parallel Bilingual Body */
+  .body-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+  }
+  .para-row {
+    display: grid;
+    grid-template-columns: 1.07fr 0.93fr;
+    column-gap: 7mm;
+    margin-bottom: var(--para-gap);
+    align-items: start;
+  }
+  .col-en p {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: var(--en-font);
+    line-height: var(--en-lh);
+    color: #1a1a18;
+    text-align: justify;
+    text-indent: 1.6em;
+    hyphens: auto;
+  }
+  .col-zh p {
+    font-family: "Noto Serif SC", "STSong", "Songti SC", "SimSun", serif;
+    font-size: var(--zh-font);
+    line-height: var(--zh-lh);
+    color: #2b2b28;
+    text-align: justify;
+    text-indent: 2em;
+  }
+  .fn-ref {
+    font-family: "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
+    font-size: 5.8pt;
+    font-weight: 700;
+    color: #a61c20;
+    vertical-align: super;
+    line-height: 0;
+    margin-left: 0.4px;
+  }
+  .fn-star {
+    font-weight: 700;
+    color: #a61c20;
+    margin-right: 0.4px;
+  }
+
+  /* Divider & closing marks */
+  .section-dot-divider {
+    text-align: center;
+    color: #9e9e98;
+    font-size: 8pt;
+    letter-spacing: 0.55em;
+    margin: 0.2mm 0 2.6mm 0;
+  }
+  .end-mark {
+    display: inline-block;
+    font-size: 7.8pt;
+    color: #1c1c1a;
+    margin-left: 1.5mm;
+    vertical-align: baseline;
+  }
+  .source-line {
+    text-align: right;
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: 7.4pt;
+    color: #666660;
+    margin-top: 0.6mm;
+    margin-bottom: 4.0mm;
+  }
+
+  /* Inset Figure: Stacked & Side variants */
+  .inset-figure {
+    margin: 1.6mm auto 3.0mm auto;
+    width: 100%;
+    border-top: 0.6pt solid #c8c8c2;
+    border-bottom: 0.6pt solid #c8c8c2;
+    padding: 2.2mm 0 2.0mm 0;
+    background: #fafaf8;
+  }
+  .inset-figure.stacked .inset-photo {
+    width: 100%;
+    height: var(--inset-height);
+    overflow: hidden;
+    border: 0.5pt solid #d2d2cc;
+    margin-bottom: 1.6mm;
+  }
+  .inset-figure.side .inset-grid {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    column-gap: 6mm;
+    align-items: center;
+  }
+  .inset-figure.side .inset-photo {
+    width: 100%;
+    height: var(--inset-height);
+    overflow: hidden;
+    border: 0.5pt solid #d2d2cc;
+  }
+  .inset-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .inset-caption-row {
+    display: grid;
+    grid-template-columns: 1.07fr 0.93fr;
+    column-gap: 7mm;
+    align-items: start;
+  }
+  .cap-en {
+    font-family: "Georgia", serif;
+    font-size: 7.8pt;
+    line-height: 1.44;
+    font-style: italic;
+    color: #363632;
+  }
+  .cap-zh {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: 7.6pt;
+    line-height: 1.48;
+    color: #50504b;
+  }
+  .cap-credit {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 6.1pt;
+    color: #82827c;
+    margin-top: 0.8mm;
+  }
+  .inset-figure.side .cap-en {
+    margin-bottom: 2.0mm;
+  }
+
+  /* Optional Key Specs Strip */
+  .specs-strip {
+    display: grid;
+    gap: 3mm;
+    margin: 2mm 0 4.0mm 0;
+    padding: 2.8mm 3mm;
+    background: #f4f5f7;
+    border-left: 2.2pt solid #1f3a5f;
+    border-top: 0.4pt solid #d8dce2;
+    border-bottom: 0.4pt solid #d8dce2;
+    border-right: 0.4pt solid #d8dce2;
+  }
+  .spec-item {
+    text-align: center;
+  }
+  .spec-val {
+    font-family: "Roboto Condensed", "Georgia", sans-serif;
+    font-size: 13pt;
+    font-weight: 700;
+    color: #1f3a5f;
+    line-height: 1.1;
+  }
+  .spec-label {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 6.4pt;
+    color: #555a63;
+    margin-top: 0.8mm;
+  }
+
+  /* Study Corner Box */
+  .study-box {
+    border: 0.6pt solid #c8c5bc;
+    border-top: 2pt solid #a61c20;
+    background: #faf9f5;
+    padding: 3.0mm 4.4mm 2.8mm 4.4mm;
+    margin-top: auto;
+    margin-bottom: 4.0mm;
+  }
+  .study-box.compact {
+    padding: 2.3mm 4.0mm 2.1mm 4.0mm;
+    margin-bottom: 3.0mm;
+  }
+  .study-box-title {
+    font-family: "Noto Serif SC", "STZhongsong", "Songti SC", serif;
+    font-size: 9.0pt;
+    font-weight: 700;
+    color: #a61c20;
+    letter-spacing: 0.06em;
+    padding-bottom: 1.4mm;
+    border-bottom: 0.4pt solid #d8d4ca;
+    margin-bottom: 2.0mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .study-box.compact .study-box-title {
+    margin-bottom: 1.5mm;
+    padding-bottom: 1.1mm;
+  }
+  .study-box-title span.en-tag {
+    font-family: "Georgia", serif;
+    font-size: 7pt;
+    font-weight: 400;
+    font-style: italic;
+    color: #6f6c64;
+    letter-spacing: 0.02em;
+  }
+  .study-grid {
+    display: grid;
+    grid-template-columns: 1.07fr 0.93fr;
+    column-gap: 6.2mm;
+  }
+  .study-col h4 {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.4pt;
+    font-weight: 700;
+    color: #2b2b28;
+    margin-bottom: 1.2mm;
+  }
+  .study-col p, .study-col li {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: 7.15pt;
+    line-height: 1.48;
+    color: #363632;
+    text-align: justify;
+  }
+  .study-col ul {
+    padding-left: 3.5mm;
+    margin-top: 0.4mm;
+  }
+  .study-col li {
+    margin-bottom: 1.3mm;
+  }
+  .study-col em.ex {
+    font-family: "Georgia", serif;
+    font-style: italic;
+    color: #1c1c1a;
+  }
+
+  /* Bottom Gray Vocabulary Footnote Zone */
+  .footnotes-zone {
+    margin: 0 -14mm 0 -14mm;
+    padding: 3.2mm 14mm 2.6mm 14mm;
+    background: #ededeb;
+    border-top: 0.8pt dashed #8f8f8a;
+  }
+  .fn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6.5mm;
+  }
+  .fn-item {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: var(--fn-font);
+    line-height: 1.42;
+    color: #222220;
+    margin-bottom: 0.85mm;
+    text-align: left;
+  }
+  .fn-num {
+    font-family: "Georgia", serif;
+    font-weight: 700;
+    color: #a61c20;
+    margin-right: 0.4mm;
+  }
+  .fn-term {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-weight: 700;
+    color: #121210;
+  }
+  .ipa {
+    font-family: "Segoe UI", "Lucida Sans Unicode", "Arial", sans-serif;
+    font-size: 6.25pt;
+    color: #3b3b37;
+  }
+  .pos {
+    font-family: "Georgia", serif;
+    font-style: italic;
+    font-weight: 600;
+    color: #2e2e2b;
+  }
+  .fn-def {
+    color: #282825;
+  }
+
+  /* Magazine Running Footer */
+  .running-footer {
+    margin: 0 -14mm 0 -14mm;
+    padding: 1.8mm 14mm 3.4mm 14mm;
+    background: #ededeb;
+    display: flex;
+    align-items: baseline;
+    font-family: "Georgia", serif;
+    font-size: 7.8pt;
+    color: #333330;
+  }
+  .running-footer.odd {
+    justify-content: flex-end;
+    gap: 2.6mm;
+  }
+  .running-footer.even {
+    justify-content: flex-start;
+    gap: 2.6mm;
+  }
+  .footer-brand {
+    font-family: "STZhongsong", "Noto Serif SC", "Songti SC", serif;
+    font-size: 8.6pt;
+    font-weight: 900;
+    color: #b61d22;
+    letter-spacing: 0.08em;
+  }
+  .footer-brand-en {
+    font-family: "Georgia", serif;
+    font-size: 8pt;
+    font-weight: 700;
+    font-style: italic;
+    color: #b61d22;
+  }
+  .footer-sub {
+    font-size: 6.8pt;
+    color: #666660;
+  }
+  .footer-page {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 7.8pt;
+    font-weight: 700;
+    color: #1f1f1d;
+    border-left: 0.6pt solid #999994;
+    padding-left: 2mm;
+  }
+  .running-footer.even .footer-page {
+    border-left: none;
+    border-right: 0.6pt solid #999994;
+    padding-left: 0;
+    padding-right: 2mm;
+  }
+</style>
+</head>
+<body>
+{{PAGES_HTML}}
+</body>
+</html>

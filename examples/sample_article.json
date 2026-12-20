@@ -1,0 +1,98 @@
+{
+  "output_filename": "2026-12-20_SCMP_Demo_Night_Transit_Pods_英语文摘版.pdf",
+  "doc_title": "Demo - Quiet Night Transit Pods (English Digest Style)",
+  "source_name": "Sample Digest Demo",
+  "source_section": "Tech / Urban Mobility",
+  "pub_date_iso": "2026-12-20",
+  "pub_date_display": "Dec. 20, 2026",
+  "header_zh": "科技前沿 · 扫描",
+  "short_title": "Quiet night transit pods (demo)",
+  "brand_zh": "南华文摘",
+  "brand_sub": "SCMP精读",
+  "brand_en": "SCMP Digest",
+  "hero_image": null,
+  "hero_title_markup": "Autonomous Night Pods {{Ease|1}} the Last-Mile {{Commute|2}}<br>Across Expanding Coastal Cities",
+  "zh_headline": "无人驾驶夜间微巴缓解沿海城市“最后一公里”通勤难题",
+  "deck": "A fictional public-safe demo article illustrating every field supported by render_digest.py.",
+  "byline": "By Sample Reporter",
+  "source_line": "（示例文本：用于测试 <i>scmp-english-digest</i> 模板渲染效果，非真实报道）",
+  "pages": [
+    {
+      "layout": {
+        "para_gap_mm": 3.4,
+        "en_font_pt": 9.15,
+        "zh_font_pt": 8.75
+      },
+      "blocks": [
+        {
+          "type": "para",
+          "en": "Late-night commuters in several coastal districts are beginning to {{rely on|3}} compact electric pods that quietly {{glide|4}} between metro hubs and residential lanes after midnight.",
+          "zh": "多个沿海片区的夜间通勤者正开始依赖一种紧凑型电动微巴，它们在午夜后悄然穿梭于地铁枢纽与居民小巷之间。"
+        },
+        {
+          "type": "para",
+          "en": "Built to {{*bridge the gap|5}} when regular bus routes wind down, the pilot fleet uses low-speed sensors to spot pedestrians and cyclists even during heavy rain or dense coastal fog.",
+          "zh": "这批试点车队旨在弥补常规公交停运后的运力空缺，即便在暴雨或沿海浓雾中，也能借助低速传感器识别行人与骑行者。"
+        },
+        {
+          "type": "para",
+          "en": "Transport planners say early ridership has been {{encouraging|6}}, especially among hospital staff, bakery workers and graduate students leaving laboratories late at night.",
+          "zh": "交通规划人员表示，试运营初期的客流表现令人鼓舞，尤其受到医护人员、烘焙店员工以及深夜离开实验室的研究生欢迎。"
+        },
+        {
+          "type": "divider",
+          "symbol": "• • •"
+        },
+        {
+          "type": "para",
+          "en": "While critics question how quickly the service can break even, advocates argue that reliable late-night mobility makes urban life fairer and reduces dependence on private cars.",
+          "zh": "尽管批评者质疑该服务多久才能实现收支平衡，但支持者认为，可靠的夜间出行服务让城市生活更加公平，也能减少人们对私家车的依赖。"
+        },
+        {
+          "type": "para",
+          "en": "City officials plan to evaluate safety logs over the next six months before deciding whether to expand the network across neighbouring districts.",
+          "zh": "市政官员计划在未来六个月内评估安全运行日志，再决定是否将该网络扩展至周边片区。",
+          "end_mark": true
+        },
+        {
+          "type": "specs",
+          "items": [
+            { "value": "25 km/h", "label": "最高运行速度" },
+            { "value": "8 seats", "label": "单车核载人数" },
+            { "value": "6 min", "label": "高峰平均候车" },
+            { "value": "6 months", "label": "试点评估周期" }
+          ]
+        },
+        {
+          "type": "study_box",
+          "title_zh": "精读笔记 · 句型与用词点睛",
+          "title_en": "Reading & Language Notes",
+          "compact": true,
+          "columns": [
+            {
+              "heading": "高频句型提示",
+              "bullets": [
+                "<strong>While 对比转折（第 1 页）：</strong><em class=\"ex\">While critics question..., advocates argue that...</em> 经典外刊正反观点对照句式。",
+                "<strong>过去分词 + 不定式表目的：</strong><em class=\"ex\">Built to bridge the gap...</em> 置句首作状语，紧凑交代试点项目的核心初衷。"
+              ]
+            },
+            {
+              "heading": "英式拼写观察",
+              "paragraphs": [
+                "本示例延续《南华早报》英式拼写风格，如 <em class=\"ex\">neighbouring</em>（美 <em class=\"ex\">neighboring</em>），并配合 <em class=\"ex\">hero_image: null</em> 展示无配图时的纯排版深蓝封面回退效果。"
+              ]
+            }
+          ]
+        }
+      ],
+      "footnotes": [
+        { "num": 1, "term": "ease", "ipa": "iːz", "pos": "vt.", "def": "缓解；减轻（压力、难题等）" },
+        { "num": 2, "term": "commute", "ipa": "kəˈmjuːt", "pos": "n.", "def": "通勤；上下班路程" },
+        { "num": 3, "term": "rely on", "ipa": "", "pos": "phr.", "def": "依赖；依靠" },
+        { "num": 4, "term": "glide", "ipa": "ɡlaɪd", "pos": "vi.", "def": "滑行；平稳顺畅地移动" },
+        { "num": 5, "term": "bridge the gap", "ipa": "", "pos": "phr.", "def": "弥合差距；填补空缺" },
+        { "num": 6, "term": "encouraging", "ipa": "ɪnˈkʌrɪdʒɪŋ", "pos": "a.", "def": "令人鼓舞的；有希望的" }
+      ]
+    }
+  ]
+}
