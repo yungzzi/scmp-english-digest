@@ -44,7 +44,8 @@ Headers alternate automatically:
 ## 5. Image Fallback Behavior
 - **Hero image present (`hero_image`):** Full-width panoramic image (`hero_height_mm`, default `82–84mm`), dark bottom gradient scrim, bold white condensed English title with gold superscripts (`#ffe28a`).
 - **Hero image absent (`null`):** Clean deep-navy typographic magazine cover block with subtle crimson top accent bar, kicker tag, and crisp white headline — zero broken `<img>` icons.
-- **Inset image present (`inset_figure`):** Framed horizontal visual (`inset_height_mm`, default `50mm`) with bilingual two-column caption directly beneath.
+- **Inset image present (`inset_figure`):** Framed horizontal visual (`inset_height_mm`, default `50mm`) with bilingual two-column caption directly beneath. Prefer **`16:9` or `3:2`** aspect ratios (avoid ultra-wide `4:1` / `5:1` strips that flatten the framing).
+- **Automatic image compression:** When `Pillow` is installed, `render_digest.py` automatically resizes local images wider than `1800px` and re-encodes opaque PNG/oversized images as JPEG (`quality=88`) inside a temporary folder so PDFs stay compact (~1.5–4 MB) without visible quality loss.
 - **Inset image absent (`null`):** Omitted seamlessly; body spacing adjusts cleanly.
 
 ## 6. Safe A4 Density Defaults (Preventing Bottom Clipping)

@@ -71,12 +71,17 @@ Verify:
 - Script exits `0` with **no footnote continuity warnings**.
 - Output PDF exists, size is reasonable, and exact page count matches `len(pages)` (all A4 `594.96 × 841.92 pt`).
 
-### 6. Visual Inspection & Micro-Tuning (Mandatory)
-Inspect **every single rendered PDF page** visually (using a PDF/image viewer tool if available):
-- Confirm **no text or running footer is clipped** at the bottom edge of any page (`overflow: hidden` in fixed A4 pages will clip overflowing content!).
-- If a page is clipped or cramped, adjust **only** that page's `layout` overrides in `article.json` (e.g., `inset_height_mm`, `para_gap_mm`, `en_font_pt`, `zh_font_pt`, `hero_height_mm`) and re-run `render_digest.py`.
-- Confirm hero image, inset image, Chinese fonts, IPA symbols, superscripts, `■` end mark, and alternating headers/footers all look crisp and balanced.
-- Confirm no extra temporary files were left inside `./SCMP/`.
+### 6. Content QA & Visual Inspection (Mandatory)
+- **Content & grammar self-check:**
+  - Verify every grammar label inside `study_box` matches the exact quoted English snippet (e.g., do not label `allegedly scamming` as `过去分词` when it is a `现在分词`, and keep commentary wording accurate/natural).
+  - Verify phrasal verbs and idioms use the leading `*` marker consistently (`{{*offer for sale|20}}`, `{{*be wary of|43}}`, `{{*take orders|35}}`).
+  - Verify every `footnotes[].term` uses its dictionary/base form (e.g., `boom`, not `booming`; `separate`, noting adjective vs. verb pronunciation if ambiguous).
+- **Visual inspection:** Inspect **every single rendered PDF page** visually (using a PDF/image viewer tool if available):
+  - Confirm **no text or running footer is clipped** at the bottom edge of any page (`overflow: hidden` in fixed A4 pages will clip overflowing content!).
+  - If a page is clipped or cramped, adjust **only** that page's `layout` overrides in `article.json` (e.g., `inset_height_mm`, `para_gap_mm`, `en_font_pt`, `zh_font_pt`, `hero_height_mm`) and re-run `render_digest.py`.
+  - Confirm hero image, inset image, Chinese fonts, IPA symbols, superscripts, `■` end mark, and alternating headers/footers all look crisp and balanced.
+  - Note: `render_digest.py` automatically compresses oversized local images (max `1800px` wide, JPEG q88 when opaque) if `Pillow` is installed, keeping PDFs compact (~1.5–4 MB).
+  - Confirm no extra temporary files were left inside `./SCMP/`.
 
 ### 7. Final Reply
 Report the clickable path to the generated PDF, page count, key highlights, which proper nouns/facts were verified, and whether any visuals are AI-generated illustrative images or cropped originals.

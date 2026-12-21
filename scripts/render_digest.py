@@ -15,10 +15,18 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = SKILL_ROOT / "resources" / "template.html"
+MAX_IMAGE_WIDTH = 1800
+JPEG_QUALITY = 88
+
+try:
+    from PIL import Image as PILImage
+except ImportError:
+    PILImage = None
 
 MONTH_ABBR = {
     1: "Jan.", 2: "Feb.", 3: "Mar.", 4: "Apr.",
@@ -52,7 +60,50 @@ def find_browser() -> str | None:
     return None
 
 
-def resolve_asset_uri(raw_path: str | None, json_dir: Path) -> str | None:
+def optimize_image_for_pdf(src: Path, work_dir: Path) -> Path:
+    """Downscale oversized local images and convert opaque PNGs to JPEG to keep PDFs compact."""
+    if PILImage is None:
+        return src
+    try:
+        with PILImage.open(src) as im:
+            has_alpha = (
+                im.mode in ("RGBA", "LA")
+                and im.getchannel("A").getextrema()[0] < 255
+            ) or (im.mode == "P" and "transparency" in im.info)
+
+            needs_resize = im.width > MAX_IMAGE_WIDTH
+            is_jpeg = src.suffix.lower() in (".jpg", ".jpeg")
+
+            # Skip re-encoding if already a compact JPEG within target width.
+            if is_jpeg and not needs_resize and src.stat().st_size <= 900 * 1024:
+                return src
+
+            if needs_resize:
+                new_h = max(1, round(im.height * (MAX_IMAGE_WIDTH / im.width)))
+                im = im.resize((MAX_IMAGE_WIDTH, new_h), PILImage.Resampling.LANCZOS)
+
+            stem = re.sub(r"[^A-Za-z0-9_-]+", "_", src.stem) or "img"
+            if has_alpha:
+                out_path = work_dir / f"{stem}_{abs(hash(str(src))) % 100000}.png"
+                im.save(out_path, format="PNG", optimize=True)
+            else:
+                out_path = work_dir / f"{stem}_{abs(hash(str(src))) % 100000}.jpg"
+                if im.mode != "RGB":
+                    im = im.convert("RGB")
+                im.save(out_path, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+
+            orig_kb = src.stat().st_size / 1024
+            new_kb = out_path.stat().st_size / 1024
+            if new_kb < orig_kb or needs_resize:
+                print(f"Optimized image: {src.name} ({orig_kb:.0f} KB) -> {out_path.name} ({new_kb:.0f} KB)")
+                return out_path
+            return src
+    except Exception as exc:
+        print(f"WARNING: Could not optimize {src.name} ({exc}); using original.", file=sys.stderr)
+        return src
+
+
+def resolve_asset_uri(raw_path: str | None, json_dir: Path, work_dir: Path | None = None) -> str | None:
     if not raw_path:
         return None
     if raw_path.startswith(("http://", "https://", "file://", "data:")):
@@ -63,6 +114,8 @@ def resolve_asset_uri(raw_path: str | None, json_dir: Path) -> str | None:
     if not p.exists():
         print(f"WARNING: Image file not found (falling back cleanly): {p}", file=sys.stderr)
         return None
+    if work_dir is not None:
+        p = optimize_image_for_pdf(p, work_dir)
     return p.as_uri()
 
 
@@ -141,8 +194,10 @@ def render_study_box(block: dict) -> str:
     )
 
 
-def render_inset_figure(block: dict, json_dir: Path, refs_seen: list[int]) -> str:
-    img_uri = resolve_asset_uri(block.get("image"), json_dir)
+def render_inset_figure(
+    block: dict, json_dir: Path, refs_seen: list[int], work_dir: Path | None = None
+) -> str:
+    img_uri = resolve_asset_uri(block.get("image"), json_dir, work_dir)
     if not img_uri:
         return ""
     variant = block.get("variant", "stacked")
@@ -207,7 +262,7 @@ def build_layout_style(layout: dict | None) -> str:
     return f' style="{" ".join(decls)}"' if decls else ""
 
 
-def build_html(data: dict, json_dir: Path) -> tuple[str, list[str]]:
+def build_html(data: dict, json_dir: Path, work_dir: Path | None = None) -> tuple[str, list[str]]:
     warnings: list[str] = []
     all_fn_nums: list[int] = []
 
@@ -247,7 +302,7 @@ def build_html(data: dict, json_dir: Path) -> tuple[str, list[str]]:
         # Opening cover on Page 1
         cover_html = ""
         if idx == 1:
-            hero_uri = resolve_asset_uri(data.get("hero_image"), json_dir)
+            hero_uri = resolve_asset_uri(data.get("hero_image"), json_dir, work_dir)
             hero_pos = html.escape(str(data.get("hero_image_position", "center 35%")))
             hero_credit = html.escape(str(data.get("hero_credit", "")))
             hero_title_html = expand_inline_marks(str(data.get("hero_title_markup", "")), page_refs)
@@ -304,7 +359,7 @@ def build_html(data: dict, json_dir: Path) -> tuple[str, list[str]]:
                 sym = html.escape(str(block.get("symbol", "• • •")))
                 body_parts.append(f'<div class="section-dot-divider">{sym}</div>')
             elif btype == "inset_figure":
-                fig_html = render_inset_figure(block, json_dir, page_refs)
+                fig_html = render_inset_figure(block, json_dir, page_refs, work_dir)
                 if fig_html:
                     body_parts.append(fig_html)
             elif btype == "specs":
@@ -397,14 +452,6 @@ def main() -> None:
         print("ERROR: article.json must specify 'output_filename'.", file=sys.stderr)
         sys.exit(1)
 
-    rendered_html, warnings = build_html(data, json_path.parent)
-    for w in warnings:
-        print(f"WARNING: {w}", file=sys.stderr)
-
-    html_path = (args.html_out or json_path.with_suffix(".rendered.html")).resolve()
-    html_path.write_text(rendered_html, encoding="utf-8")
-    print(f"Wrote HTML: {html_path}")
-
     browser = find_browser()
     if not browser:
         print(
@@ -418,22 +465,32 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_pdf = out_dir / out_filename
 
-    cmd = [
-        browser,
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
-        "--allow-file-access-from-files",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={out_pdf}",
-        html_path.as_uri(),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0 or not out_pdf.exists():
-        print(f"ERROR: PDF export failed (exit {res.returncode}).", file=sys.stderr)
-        if res.stderr:
-            print(res.stderr, file=sys.stderr)
-        sys.exit(1)
+    with tempfile.TemporaryDirectory(prefix="scmp_digest_") as tmp_str:
+        work_dir = Path(tmp_str)
+        rendered_html, warnings = build_html(data, json_path.parent, work_dir)
+        for w in warnings:
+            print(f"WARNING: {w}", file=sys.stderr)
+
+        html_path = (args.html_out or json_path.with_suffix(".rendered.html")).resolve()
+        html_path.write_text(rendered_html, encoding="utf-8")
+        print(f"Wrote HTML: {html_path}")
+
+        cmd = [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--allow-file-access-from-files",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={out_pdf}",
+            html_path.as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0 or not out_pdf.exists():
+            print(f"ERROR: PDF export failed (exit {res.returncode}).", file=sys.stderr)
+            if res.stderr:
+                print(res.stderr, file=sys.stderr)
+            sys.exit(1)
 
     if not args.keep_html and not args.html_out:
         try:
