@@ -26,12 +26,17 @@ Read these lightweight references as needed:
 ## Step-by-Step Workflow
 
 ### 1. Ingest & Slice the Source
-- **If given a long screenshot:** Run [`scripts/slice_screenshot.py`](./scripts/slice_screenshot.py) to split it into overlapping, zoomed strips inside a temporary scratch directory (do **not** pollute `./SCMP/`):
+- **If given one or more screenshots:** Run [`scripts/slice_screenshot.py`](./scripts/slice_screenshot.py) to check readability and split them into overlapping, zoomed strips inside a temporary scratch directory (do **not** pollute `./SCMP/`):
   ```bash
+  # Single screenshot:
   python scripts/slice_screenshot.py "<input_image>" "<scratch_dir>/slices"
+
+  # Multiple screenshots (in reading order):
+  python scripts/slice_screenshot.py "<img_1>" "<img_2>" ... --out-dir "<scratch_dir>/slices"
   ```
   *(On Windows with multiple Python installs, prefer the interpreter that has `Pillow` installed.)*
-  Inspect **every** generated strip visually in order. Skip inline ads, newsletter banners, and unrelated embedded video cards.
+  - **Hard readability gate:** If `slice_screenshot.py` exits with code `3` / prints `UNREADABLE` (e.g., width `< 110 px` because a chat uploader clamped a very tall screenshot to `2000 px`), **STOP immediately**. Never guess or hallucinate unreadable body text. Ask the user for: (1) local disk file path(s) to the original uncompressed image(s) — bypassing chat upload compression, (2) shorter segmented screenshots (~2–3 phone screens each), or (3) pasted article text.
+  - **Multi-screenshot deduplication:** Inspect **every** generated strip in order (`p01_strip_00...`, `p02_strip_00...`). Strip repeated paragraphs/lines where adjacent screenshots overlap, and skip inline ads, newsletter banners, and unrelated embedded video cards.
 - **If given pasted text or markdown:** Use the text directly and confirm publication date, author, section, and title.
 
 ### 2. Transcribe & Fact-Check
@@ -51,10 +56,11 @@ Aim for 1 hero visual on Page 1 and (for 3+ page articles) 1 inset visual on Pag
 
 ### 4. Author `article.json`
 Follow [`references/schema.md`](./references/schema.md) and [`references/vocab_rubric.md`](./references/vocab_rubric.md):
-- Plan page breaks for **balanced, airy A4 pages** (typical 400–550 word SCMP `2-MIN READ` → **3 pages**):
+- Plan page breaks for **balanced, airy A4 pages**:
+  - Typical 400–550 word SCMP `2-MIN READ` → **3 pages** (shorter ~250–380 word briefs → **2 pages**; longer 1,000–1,600 word features → **5–8 pages**, keeping ~12–18 footnotes per page with continuous `1..N` numbering).
   - **Page 1**: Hero visual + English headline (with inline superscript numbers for key headline words) + Chinese headline + deck + byline + ~5–7 opening paragraphs + ~14–18 footnotes.
-  - **Page 2**: Remaining middle paragraphs + optional `inset_figure` + compact `Language Watch` `study_box` + ~13–16 footnotes.
-  - **Page 3**: Closing paragraphs (last paragraph gets `■` automatically) + `source_line` + optional `specs` strip (for science/data/business pieces with crisp metrics) + `Reading & Culture/Science Notes` `study_box` + ~12–16 footnotes.
+  - **Middle page(s) (e.g., Page 2)**: Remaining middle paragraphs + optional `inset_figure` + compact `Language Watch` `study_box` + ~13–16 footnotes.
+  - **Final page (e.g., Page 3)**: Closing paragraphs (last paragraph gets `■` automatically) + `source_line` + optional `specs` strip (for science/data/business pieces with crisp metrics) + `Reading & Culture/Science Notes` `study_box` + ~12–16 footnotes.
 - Use inline markup inside English text:
   - Single word/term note: `{{word|1}}` → `word` with crimson superscript `1`
   - Phrase/idiom note (adds leading `*`): `{{*hit the road|9}}` → `*hit the road` with superscript `9`

@@ -6,10 +6,16 @@ Turn any **South China Morning Post (SCMP)** (or similar English news) article s
 
 - `SKILL.md` — Step-by-step instructions for AI agents.
 - `resources/template.html` — Reusable A4 magazine HTML/CSS template (alternating odd/even headers & footers, parallel English/Chinese columns, dashed gray IPA footnote panel, study boxes, optional specs strip, and typographic fallback cover).
-- `scripts/slice_screenshot.py` — Splits tall compressed screenshots into zoomed overlapping PNG strips (requires `Pillow`).
-- `scripts/render_digest.py` — Converts a validated `article.json` into PDF using headless Chrome/Chromium/Edge (standard library only; `pypdf` optional for page-count verification).
+- `scripts/slice_screenshot.py` — Splits one or more screenshots into zoomed overlapping PNG strips, with a built-in readability gate to catch chat-compressed ultra-tall images (requires `Pillow`).
+- `scripts/render_digest.py` — Converts a validated `article.json` into PDF using headless Chrome/Chromium/Edge (standard library only; `Pillow` optional for automatic image compression, `pypdf` optional for page-count verification).
 - `references/` — Style guide, vocabulary/IPA rubric, and `article.json` schema.
 - `examples/sample_article.json` — Public-safe fictional demo article that renders out of the box.
+
+## Tip for Very Long Articles
+
+Most chat apps cap uploaded image dimensions at **2000 px** on the longest edge — a single ultra-long screenshot can get crushed down to `< 100 px` wide and become unreadable. To avoid compression:
+1. **Best:** Save the original screenshot locally (e.g. via WeChat File Transfer as *Original / File*) and pass its **local file path** in chat instead of pasting the image.
+2. **Alternative:** Split long articles into **shorter overlapping screenshots** (~2–3 phone screens each) or paste the text directly.
 
 ## Requirements
 
