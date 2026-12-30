@@ -7,7 +7,7 @@ Turn any **South China Morning Post (SCMP)** (or similar English news) article s
 - `SKILL.md` — Step-by-step instructions for AI agents.
 - `resources/template.html` — Reusable A4 magazine HTML/CSS template (alternating odd/even headers & footers, parallel English/Chinese columns, dashed gray IPA footnote panel, study boxes, optional specs strip, and typographic fallback cover).
 - `scripts/slice_screenshot.py` — Splits one or more screenshots into zoomed overlapping PNG strips, with a built-in readability gate to catch chat-compressed ultra-tall images (requires `Pillow`).
-- `scripts/render_digest.py` — Converts a validated `article.json` into PDF using headless Chrome/Chromium/Edge (standard library only; `Pillow` optional for automatic image compression, `pypdf` optional for page-count verification).
+- `scripts/render_digest.py` — Converts a validated `article.json` into PDF using headless Chrome/Chromium/Edge, with built-in **reading-order footnote validation** and an **automated Chrome DOM overflow check** (standard library only; `Pillow` optional for automatic image compression, `pypdf` optional for page-count verification).
 - `references/` — Style guide, vocabulary/IPA rubric, and `article.json` schema.
 - `examples/sample_article.json` — Public-safe fictional demo article that renders out of the box.
 

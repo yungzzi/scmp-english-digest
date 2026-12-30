@@ -65,17 +65,19 @@ Follow [`references/schema.md`](./references/schema.md) and [`references/vocab_r
   - Single word/term note: `{{word|1}}` → `word` with crimson superscript `1`
   - Phrase/idiom note (adds leading `*`): `{{*hit the road|9}}` → `*hit the road` with superscript `9`
   - Headline note (gold superscript on dark scrim): `{{Multifold|1}}`
-- Keep footnote numbers **strictly continuous (`1..N`)** across all pages, appearing **on the same page** where each marked word first appears, in reading order.
+- Keep footnote numbers **strictly continuous (`1..N`) in exact reading order** across all pages, appearing **on the same page** where each marked word first appears (avoid marking the same word twice across headline and paragraph 1).
+- Aim for **balanced density across pages** (avoid leaving Page 1 sparse while crowding the final page); let `render_digest.py`'s automated per-page clearance/spare-space telemetry guide whether to rebalance paragraphs or add a page.
 - Set `output_filename` to `YYYY-MM-DD_SCMP_<Short_English_Title>_英语文摘版.pdf` (omit date only if genuinely unknown, using `undated_SCMP_...`).
 
-### 5. Render the PDF
+### 5. Render & Pass Automated Layout/Footnote Gates
 Run:
 ```bash
 python scripts/render_digest.py "<scratch_dir>/article.json" --out-dir "./SCMP"
 ```
-Verify:
-- Script exits `0` with **no footnote continuity warnings**.
-- Output PDF exists, size is reasonable, and exact page count matches `len(pages)` (all A4 `594.96 × 841.92 pt`).
+`render_digest.py` runs two built-in deterministic checks before exporting the PDF:
+- **Footnote order & integrity gate (exit `5`):** Fails if any inline `{{word|N}}` is missing a definition, unused, or out of reading order (e.g., `10` before `9`).
+- **Chrome DOM layout overflow gate (exit `4`):** Measures exact per-page clearance (`mm`) between `.body-area` and `.footnotes-zone` plus spare whitespace (`spare_mm`). If any page reports `OVERFLOW`, rebalance paragraphs across pages, add a page, or tune that page's `layout` overrides (`inset_height_mm`, `para_gap_mm`, `en_font_pt`) and re-run until every page reports `OK`.
+- Verify the final PDF exists and matches `len(pages)` (all A4 `594.96 × 841.92 pt`).
 
 ### 6. Content QA & Visual Inspection (Mandatory)
 - **Content & grammar self-check:**
